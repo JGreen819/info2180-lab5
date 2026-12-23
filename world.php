@@ -1,11 +1,17 @@
 <?php
 $host = 'localhost';
 $username = 'lab5_user';
-$password = '';
+$password = 'password123';
 $dbname = 'world';
 
 $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
 $stmt = $conn->query("SELECT * FROM countries");
+
+$country = $_GET['country'] ?? ''; //Read country from the URL 
+
+//Query the database for countries that match 
+$stmt = $conn->prepare("SELECT * FROM countries WHERE name LIKE :country");
+$stmt->execute(['country' => "%$country%"]); //Fills in the Run the query
 
 $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
