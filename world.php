@@ -8,9 +8,20 @@ $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $p
 $stmt = $conn->query("SELECT * FROM countries");
 
 $country = $_GET['country'] ?? ''; //Read country from the URL 
+$lookup = $_GET['lookup'] ?? ''; //Read lookup from the URL
 
-//Query the database for countries that match 
-$stmt = $conn->prepare("SELECT * FROM countries WHERE name LIKE :country");
+if ($lookup === 'cities') {
+  $sql = "SELECT cities.name, cities.district, cities.population
+          FROM cities
+          JOIN countries ON cities.country_code = countries.code
+          WHERE countries.name LIKE :country";
+  $columns = ['name' => 'Name', 'district' => 'District', 'population' => 'Population'];
+} else {
+    $sql = "SELECT * FROM countries WHERE name LIKE :country";
+    $columns = ['name' => 'Name', 'continent' => 'Continent', 'independence_year' => 'Independence', 'head_of_state' => 'Head of State'];
+}
+
+$stmt = $conn->prepare($sql);
 $stmt->execute(['country' => "%$country%"]); //Fills in the Run the query
 
 $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -19,21 +30,20 @@ $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <table>
   <thread>
     <tr>
-      <th>Country Name</th>
-      <th>Continent</th>
-      <th>Independence Year</th>
-      <th>Head of State</th>
+    <?php foreach ($columns as $heading): ?>
+      <th><?= $heading ?></th>
+      <?php endforeach; ?>
     </tr>
   </thread>
   <tbody>
     <?php foreach ($results as $row): ?>
       <tr>
-        <td><?= $row['name']; ?></td>
-        <td><?= $row['continent']; ?></td>
-        <td><?= $row['independence_year']; ?></td>
-        <td><?= $row['head_of_state']; ?></td>
+        <?php foreach ($columns as $key => $heading): ?>
+          <td><?= htmlspecialchars($row[$key] ?? ''); ?></td>
+          <?php endforeach; ?>
       </tr>
     <?php endforeach; ?>
-    <t/body>
-</table>
+    </tbody>
+    </table>
+
 
